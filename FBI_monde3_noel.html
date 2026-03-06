@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FBI Sorbonne — Monde 3 : Bar de Noël 🎄</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--red:#c0392b;--green:#1a7a3c;--gold:#f1c40f;--dark:#0d1f0e;--snow:#e8f4f8;--blue:#2980b9;}
+body{background:var(--dark);font-family:'Nunito',sans-serif;overflow:hidden;height:100vh;width:100vw;user-select:none;}
+
+/* BG */
+#bg{position:absolute;inset:0;background:linear-gradient(180deg,#0a0f2e 0%,#0d1f0e 60%,#1a3a20 100%);overflow:hidden;}
+.snowflake{position:absolute;color:white;font-size:12px;pointer-events:none;animation:snow-fall linear infinite;opacity:0.7;}
+@keyframes snow-fall{from{transform:translateY(-20px) rotate(0deg);}to{transform:translateY(110vh) rotate(360deg);}}
+.xmas-light{position:absolute;width:10px;height:10px;border-radius:50%;top:0;animation:light-blink 1s ease-in-out infinite alternate;}
+@keyframes light-blink{from{opacity:0.4;}to{opacity:1;box-shadow:0 0 10px currentColor;}}
+
+/* SCREENS */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.screen.hidden{display:none;}
+
+/* MENU */
+#menu-screen h1{font-family:'Mountains of Christmas',cursive;font-size:clamp(36px,9vw,80px);color:var(--gold);text-shadow:3px 3px 0 var(--red),0 0 30px rgba(241,196,15,0.5);text-align:center;line-height:1.1;animation:sway 3s ease-in-out infinite alternate;}
+@keyframes sway{from{transform:rotate(-2deg);}to{transform:rotate(2deg);}}
+.subtitle{color:#a8d5a2;font-size:clamp(12px,2.5vw,16px);margin:10px 0 20px;font-weight:700;letter-spacing:1px;text-align:center;max-width:360px;line-height:1.6;}
+.tree-anim{font-size:80px;animation:float 2.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px rgba(26,122,60,0.8));}
+@keyframes float{from{transform:translateY(0);}to{transform:translateY(-10px);}}
+.btn{background:linear-gradient(135deg,var(--red),#96281b);color:white;border:none;padding:14px 40px;font-family:'Mountains of Christmas',cursive;font-size:28px;letter-spacing:2px;border-radius:50px;cursor:pointer;box-shadow:0 6px 0 #5d1208,0 0 25px rgba(192,57,43,0.4);transition:all 0.1s;margin:8px;}
+.btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 #5d1208,0 0 40px rgba(192,57,43,0.6);}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5d1208;}
+.btn.green{background:linear-gradient(135deg,var(--green),#145a32);box-shadow:0 6px 0 #0a3d20;}
+.btn.green:hover{box-shadow:0 9px 0 #0a3d20,0 0 30px rgba(26,122,60,0.5);}
+
+/* HUD */
+#hud{position:absolute;top:0;left:0;right:0;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:100;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);border-bottom:2px solid rgba(241,196,15,0.2);}
+.hud-box{font-family:'Mountains of Christmas',cursive;font-size:20px;letter-spacing:1px;color:var(--gold);}
+.hud-label{color:rgba(255,255,255,0.4);font-size:10px;text-transform:uppercase;font-family:'Nunito',sans-serif;font-weight:700;}
+#time-bar-bg{width:100px;height:8px;background:rgba(255,255,255,0.15);border-radius:4px;overflow:hidden;margin-top:3px;}
+#time-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:4px;transition:width 0.1s;}
+
+/* GAME */
+#game-screen{flex-direction:column;justify-content:flex-start;align-items:center;padding-top:56px;}
+#game-area{position:relative;width:min(500px,95vw);flex:1;overflow:hidden;}
+#ground{position:absolute;bottom:0;left:0;right:0;height:70px;background:linear-gradient(180deg,rgba(232,244,248,0.8),rgba(200,220,230,0.9));border-radius:10px 10px 0 0;}
+#ground::before{content:'🎄🏠❄️🌟🎄';position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:22px;letter-spacing:8px;white-space:nowrap;}
+
+/* BASKET */
+#basket{position:absolute;bottom:70px;width:70px;height:40px;transition:left 0.05s;cursor:none;}
+#basket-body{width:100%;height:100%;background:linear-gradient(180deg,rgba(139,69,19,0.9),rgba(92,51,23,0.9));border-radius:0 0 30px 30px;border:3px solid rgba(241,196,15,0.6);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 15px rgba(0,0,0,0.4);}
+
+/* FALLING ITEMS */
+.falling-item{position:absolute;font-size:clamp(22px,5vw,32px);cursor:none;pointer-events:none;animation:wobble 0.5s ease-in-out infinite alternate;transition:none;}
+@keyframes wobble{from{transform:rotate(-5deg);}to{transform:rotate(5deg);}}
+
+/* CATCH FX */
+.catch-fx{position:absolute;font-family:'Mountains of Christmas',cursive;font-size:22px;pointer-events:none;animation:fx-up 0.7s ease-out forwards;z-index:20;}
+@keyframes fx-up{0%{transform:translateY(0) scale(0.5);opacity:1;}100%{transform:translateY(-50px) scale(1.3);opacity:0;}}
+
+/* COMBO */
+#combo-display{position:absolute;top:10px;right:10px;font-family:'Mountains of Christmas',cursive;font-size:18px;color:var(--gold);text-shadow:0 0 10px var(--gold);opacity:0;transition:opacity 0.3s;}
+
+/* RESULT */
+#result-screen{text-align:center;}
+#result-screen h2{font-family:'Mountains of Christmas',cursive;font-size:clamp(40px,9vw,80px);letter-spacing:3px;animation:bounce-in 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes bounce-in{from{transform:scale(0.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+.win-title{color:var(--gold);}
+.lose-title{color:#e67e22;}
+#result-msg{color:rgba(255,255,255,0.75);font-size:14px;max-width:320px;text-align:center;margin:10px auto 20px;line-height:1.6;}
+
+/* LIVES */
+#lives-display{display:flex;gap:6px;margin-top:4px;}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<!-- MENU -->
+<div id="menu-screen" class="screen">
+  <div class="tree-anim">🎄</div>
+  <h1>BAR DE NOËL<br>FBI 🎅</h1>
+  <p class="subtitle">Attrape les cadeaux et les boissons de Noël qui tombent ! Évite les boules cassées 💥 Bonne chance 🦅</p>
+  <button class="btn" onclick="startGame()">HO HO JOUER !</button>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-box">
+    <div class="hud-label">Score</div>
+    <div id="score-val">0</div>
+  </div>
+  <div class="hud-box" style="text-align:center">
+    <div class="hud-label">Vies</div>
+    <div id="lives-display"></div>
+  </div>
+  <div class="hud-box" style="text-align:right">
+    <div class="hud-label">Temps</div>
+    <div id="time-bar-bg"><div id="time-bar" style="width:100%"></div></div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen hidden">
+  <div id="game-area">
+    <div id="combo-display">🌟 COMBO x<span id="combo-val">1</span></div>
+    <div id="basket">
+      <div id="basket-body">🧺</div>
+    </div>
+    <div id="ground"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen hidden">
+  <div class="tree-anim">🦅</div>
+  <h2 id="result-title"></h2>
+  <p id="result-msg"></p>
+  <button class="btn green" onclick="startGame()">REJOUER</button>
+  <button class="btn" onclick="showMenu()">MENU</button>
+</div>
+
+<script>
+// SNOWFLAKES
+const bg=document.getElementById('bg');
+for(let i=0;i<30;i++){
+  const s=document.createElement('div');s.className='snowflake';
+  s.textContent=['❄','❅','❆','*'][Math.floor(Math.random()*4)];
+  s.style.cssText=`left:${Math.random()*100}%;animation-duration:${4+Math.random()*6}s;animation-delay:${-Math.random()*8}s;font-size:${8+Math.random()*10}px;`;
+  bg.appendChild(s);
+}
+// LIGHTS
+for(let i=0;i<20;i++){
+  const l=document.createElement('div');l.className='xmas-light';
+  const colors=['#e74c3c','#f1c40f','#2ecc71','#3498db','#e67e22'];
+  l.style.cssText=`left:${i*5.5}%;color:${colors[i%5]};background:${colors[i%5]};animation-delay:${Math.random()}s;`;
+  bg.appendChild(l);
+}
+
+// STATE
+let score=0,lives=3,gameActive=false;
+let basketX=200,gameW=500,gameH=400;
+let items=[],spawnTimer=0,spawnInterval=80,gameTimer=60;
+let combo=1,lastCatchGood=0,comboTimeout=null;
+let timerInterval=null,gameLoop=null;
+
+const GOOD_ITEMS=['🎁','🍾','🎁','⭐','🍫','🎁','🔔','🎁','🍬','🧦'];
+const BAD_ITEMS=['💥','🧊','💀'];
+
+function showMenu(){setScreen('menu-screen');clearAll();}
+function setScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById('hud').classList.toggle('hidden',id!=='game-screen');
+}
+function clearAll(){clearInterval(timerInterval);clearInterval(gameLoop);items.forEach(i=>i.el&&i.el.remove());items=[];}
+
+function startGame(){
+  clearAll();
+  const area=document.getElementById('game-area');
+  gameW=area.offsetWidth||500; gameH=area.offsetHeight||400;
+  score=0;lives=3;combo=1;spawnTimer=0;gameTimer=60;
+  items=[]; spawnInterval=80; gameActive=true;
+  basketX=gameW/2-35;
+  updateHUD(); buildLives();
+  document.getElementById('basket').style.left=basketX+'px';
+  setScreen('game-screen');
+  startTimer();
+  gameLoop=setInterval(tick,16);
+}
+
+function buildLives(){
+  const d=document.getElementById('lives-display');
+  d.innerHTML='';
+  for(let i=0;i<3;i++){const s=document.createElement('span');s.style.fontSize='16px';s.textContent=i<lives?'❤️':'🖤';s.id=`life-${i}`;d.appendChild(s);}
+}
+
+function startTimer(){
+  timerInterval=setInterval(()=>{
+    gameTimer--;
+    document.getElementById('time-bar').style.width=(gameTimer/60*100)+'%';
+    if(gameTimer<=0){clearInterval(timerInterval);endGame(lives>0);}
+  },1000);
+}
+
+// Mouse / touch basket control
+const area=()=>document.getElementById('game-area');
+document.addEventListener('mousemove',e=>{
+  if(!gameActive) return;
+  const r=area().getBoundingClientRect();
+  basketX=Math.max(0,Math.min(gameW-70,e.clientX-r.left-35));
+  document.getElementById('basket').style.left=basketX+'px';
+});
+document.addEventListener('touchmove',e=>{
+  if(!gameActive) return;
+  const r=area().getBoundingClientRect();
+  basketX=Math.max(0,Math.min(gameW-70,e.touches[0].clientX-r.left-35));
+  document.getElementById('basket').style.left=basketX+'px';
+},{passive:true});
+
+// KEYBOARD
+const keys={};
+document.addEventListener('keydown',e=>{keys[e.key]=true;});
+document.addEventListener('keyup',e=>{keys[e.key]=false;});
+
+function tick(){
+  if(!gameActive) return;
+  // Keyboard move
+  if(keys['ArrowLeft']||keys['a']||keys['q']) basketX=Math.max(0,basketX-8);
+  if(keys['ArrowRight']||keys['d']) basketX=Math.min(gameW-70,basketX+8);
+  document.getElementById('basket').style.left=basketX+'px';
+
+  // Spawn
+  spawnTimer++;
+  if(spawnTimer>=spawnInterval){
+    spawnTimer=0;
+    spawnInterval=Math.max(30,spawnInterval-0.5);
+    spawnItem();
+  }
+  // Update items
+  const toRemove=[];
+  items.forEach(item=>{
+    item.y+=item.speed;
+    item.el.style.top=item.y+'px';
+    // Catch?
+    const bLeft=basketX, bRight=basketX+70, bTop=gameH-110;
+    if(item.y+30>=bTop&&item.y<=bTop+40&&item.x+15>=bLeft&&item.x<=bRight){
+      toRemove.push(item);
+      catchItem(item);
+    }
+    // Missed
+    else if(item.y>gameH-70){
+      toRemove.push(item);
+      if(item.good){ missItem(item); }
+    }
+  });
+  toRemove.forEach(i=>removeItem(i));
+}
+
+function spawnItem(){
+  const good=Math.random()>0.2;
+  const emoji=good?GOOD_ITEMS[Math.floor(Math.random()*GOOD_ITEMS.length)]:BAD_ITEMS[Math.floor(Math.random()*BAD_ITEMS.length)];
+  const el=document.createElement('div');el.className='falling-item';el.textContent=emoji;
+  const x=20+Math.random()*(gameW-60);
+  el.style.left=x+'px';el.style.top='-40px';
+  document.getElementById('game-area').appendChild(el);
+  items.push({el,x,y:-40,speed:2.5+Math.random()*2+score/2000,good,emoji});
+}
+
+function catchItem(item){
+  if(item.good){
+    combo++;
+    score+=10*combo;
+    showCombo();
+    showFx(item.x,gameH-110,'+'+(10*combo)+' 🌟','#f1c40f');
+  } else {
+    lives=Math.max(0,lives-1);
+    combo=1;
+    buildLives();
+    showFx(item.x,gameH-110,'💥 AÏÏE!','#e74c3c');
+    if(lives<=0){clearInterval(timerInterval);clearInterval(gameLoop);endGame(false);}
+  }
+  updateHUD();
+}
+
+function missItem(item){
+  combo=1;
+  showFx(item.x,gameH-140,'😢','rgba(255,255,255,0.5)');
+}
+
+function removeItem(item){
+  item.el.remove();
+  items=items.filter(i=>i!==item);
+}
+
+function showFx(x,y,text,color){
+  const f=document.createElement('div');f.className='catch-fx';f.textContent=text;
+  f.style.cssText=`left:${x}px;top:${y}px;color:${color};`;
+  document.getElementById('game-area').appendChild(f);
+  setTimeout(()=>f.remove(),700);
+}
+
+function showCombo(){
+  const d=document.getElementById('combo-display');
+  document.getElementById('combo-val').textContent=combo;
+  d.style.opacity=combo>1?'1':'0';
+  clearTimeout(comboTimeout);
+  comboTimeout=setTimeout(()=>{d.style.opacity='0';combo=1;},2000);
+}
+
+function updateHUD(){document.getElementById('score-val').textContent=score;}
+
+function endGame(won){
+  gameActive=false;clearAll();
+  setScreen('result-screen');
+  const t=document.getElementById('result-title'),m=document.getElementById('result-msg');
+  if(won){
+    t.textContent='🎅 JOYEUX NOËL !';t.className='win-title';
+    m.textContent=`Score final : ${score} points ! Le FBI Sorbonne est au niveau pour les fêtes 🦅🎄`;
+    spawnConfetti();
+  } else {
+    t.textContent='❄️ BRRR... RATÉ';t.className='lose-title';
+    m.textContent=`Score : ${score} pts. Les boules cassées ont eu ta peau... Réessaie ! 🎁`;
+  }
+}
+
+function spawnConfetti(){
+  const emojis=['🎄','⭐','🎁','❄️','🔔'];
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');
+    c.style.cssText=`position:absolute;font-size:${16+Math.random()*12}px;left:${Math.random()*100}%;top:-30px;animation:snow-fall ${2+Math.random()*3}s linear ${Math.random()*2}s forwards;pointer-events:none;z-index:200;`;
+    c.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),6000);
+  }
+}
+
+showMenu();
+</script>
+</body>
+</html>

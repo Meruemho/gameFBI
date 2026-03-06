@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FBI Sorbonne — Monde 4 : Patinoire ⛸️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Exo+2:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--ice:#a8d8f0;--icedark:#6bbcd8;--snow:#e8f4f8;--blue:#1a6fa8;--dark:#0a1520;--neon:#00e5ff;--red:#ff4757;}
+body{background:var(--dark);font-family:'Exo 2',sans-serif;overflow:hidden;height:100vh;width:100vw;user-select:none;}
+
+/* BG */
+#bg{position:absolute;inset:0;background:linear-gradient(180deg,#0a1520 0%,#0d2a40 50%,#1a3a55 100%);overflow:hidden;}
+.ice-shimmer{position:absolute;bottom:0;left:0;right:0;height:35%;background:linear-gradient(180deg,rgba(168,216,240,0.05),rgba(168,216,240,0.15));animation:shimmer 3s ease-in-out infinite alternate;}
+@keyframes shimmer{from{opacity:0.5;}to{opacity:1;}}
+.star-bg{position:absolute;background:white;border-radius:50%;animation:twinkle 2s infinite alternate;}
+@keyframes twinkle{from{opacity:0.1;}to{opacity:0.7;}}</p>
+
+/* SCREENS */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.screen.hidden{display:none;}
+
+/* MENU */
+#menu-screen h1{font-family:'Bangers',cursive;font-size:clamp(36px,8vw,72px);color:var(--neon);text-shadow:3px 3px 0 var(--blue),0 0 30px rgba(0,229,255,0.5);letter-spacing:4px;text-align:center;line-height:1.1;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.03);}}
+.skate-anim{font-size:75px;animation:skate-float 1.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px rgba(0,229,255,0.6));}
+@keyframes skate-float{from{transform:translateY(0) rotate(-5deg);}to{transform:translateY(-8px) rotate(5deg);}}
+.subtitle{color:rgba(168,216,240,0.8);font-size:clamp(12px,2.5vw,16px);margin:10px 0 20px;font-weight:700;text-align:center;max-width:360px;line-height:1.6;letter-spacing:1px;}
+.btn{background:linear-gradient(135deg,var(--blue),#0e4a72);color:white;border:2px solid var(--neon);padding:14px 40px;font-family:'Bangers',cursive;font-size:26px;letter-spacing:3px;border-radius:12px;cursor:pointer;box-shadow:0 0 20px rgba(0,229,255,0.3),0 6px 0 #051525;transition:all 0.1s;margin:8px;}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 40px rgba(0,229,255,0.6),0 9px 0 #051525;}
+.btn:active{transform:translateY(3px);box-shadow:0 0 10px rgba(0,229,255,0.2),0 2px 0 #051525;}
+.btn.red{background:linear-gradient(135deg,var(--red),#c0392b);border-color:var(--red);box-shadow:0 0 20px rgba(255,71,87,0.3),0 6px 0 #7f1a1a;}
+
+/* HUD */
+#hud{position:absolute;top:0;left:0;right:0;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:100;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);border-bottom:1px solid rgba(0,229,255,0.2);}
+.hud-box{font-family:'Bangers',cursive;font-size:20px;letter-spacing:2px;color:var(--neon);}
+.hud-label{color:rgba(255,255,255,0.4);font-size:10px;text-transform:uppercase;font-family:'Exo 2',sans-serif;font-weight:700;}
+#speed-bar-bg{width:80px;height:6px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden;margin-top:3px;}
+#speed-bar{height:100%;background:linear-gradient(90deg,var(--neon),#fff);border-radius:3px;transition:width 0.2s;}
+
+/* GAME */
+#game-screen{justify-content:flex-start;}
+#canvas-wrap{position:relative;margin-top:52px;width:100vw;height:calc(100vh - 52px);}
+#game-canvas{display:block;}
+
+/* CONTROLS */
+#tap-hint{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.5);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-align:center;}
+#mobile-btns{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:16px;}
+.mob-btn{background:rgba(255,255,255,0.1);border:2px solid rgba(0,229,255,0.3);border-radius:12px;color:white;font-size:24px;width:56px;height:56px;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;}
+.mob-btn:active{background:rgba(0,229,255,0.3);}
+
+/* RESULT */
+#result-screen{text-align:center;}
+#result-screen h2{font-family:'Bangers',cursive;font-size:clamp(36px,8vw,70px);letter-spacing:4px;animation:bounce-in 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes bounce-in{from{transform:scale(0.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+.win-title{color:var(--neon);}
+.lose-title{color:var(--red);}
+#result-msg{color:rgba(255,255,255,0.75);font-size:14px;max-width:320px;text-align:center;margin:10px auto 20px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="ice-shimmer"></div>
+</div>
+
+<!-- MENU -->
+<div id="menu-screen" class="screen">
+  <div class="skate-anim">⛸️</div>
+  <h1>PATINOIRE<br>FBI ❄️</h1>
+  <p class="subtitle">Slalome entre les obstacles sur la patinoire ! ← → pour esquiver, saute par-dessus les plots 🦅</p>
+  <button class="btn" onclick="startGame()">GLISSER !</button>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-box">
+    <div class="hud-label">Distance</div>
+    <div id="dist-val">0m</div>
+  </div>
+  <div class="hud-box" style="text-align:center;color:var(--neon)">⛸️ PATINOIRE FBI</div>
+  <div class="hud-box" style="text-align:right">
+    <div class="hud-label">Vitesse</div>
+    <div id="speed-bar-bg"><div id="speed-bar" style="width:30%"></div></div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen hidden">
+  <div id="canvas-wrap">
+    <canvas id="game-canvas"></canvas>
+    <div id="tap-hint">← → pour esquiver • ↑ pour sauter</div>
+    <div id="mobile-btns">
+      <button class="mob-btn" id="mbLeft" onpointerdown="setKey('ArrowLeft',true)" onpointerup="setKey('ArrowLeft',false)">◀</button>
+      <button class="mob-btn" id="mbUp" onpointerdown="setKey('ArrowUp',true)" onpointerup="setKey('ArrowUp',false)">▲</button>
+      <button class="mob-btn" id="mbRight" onpointerdown="setKey('ArrowRight',true)" onpointerup="setKey('ArrowRight',false)">▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen hidden">
+  <div class="skate-anim">🦅</div>
+  <h2 id="result-title"></h2>
+  <p id="result-msg"></p>
+  <button class="btn" onclick="startGame()">REJOUER</button>
+  <button class="btn red" onclick="showMenu()">MENU</button>
+</div>
+
+<script>
+// STARS BG
+const bg=document.getElementById('bg');
+for(let i=0;i<40;i++){
+  const s=document.createElement('div');s.className='star-bg';
+  const sz=Math.random()*2+1;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*60}%;left:${Math.random()*100}%;animation-delay:${Math.random()*2}s;animation-duration:${1+Math.random()*2}s`;
+  bg.appendChild(s);
+}
+
+let canvas,ctx,W,H,gameActive=false,animFrame;
+// Player
+let player={x:0,y:0,vy:0,lane:1,targetLane:1,w:36,h:50,onGround:true,jumpCount:0};
+// World
+let speed=3,distance=0,obstacles=[],particles=[],spawnTimer=0;
+const LANES=3, LANE_W=120, GROUND_Y=0;
+const OBSTACLE_TYPES=[
+  {type:'cone',emoji:'🚧',w:32,h:32,canJump:true,score:10},
+  {type:'ice',emoji:'🧊',w:36,h:36,canJump:false,score:20},
+  {type:'snowman',emoji:'⛄',w:40,h:50,canJump:false,score:30},
+  {type:'penguin',emoji:'🐧',w:36,h:40,canJump:true,score:15},
+];
+const keys={};
+function setKey(k,v){keys[k]=v;}
+document.addEventListener('keydown',e=>{keys[e.key]=true;});
+document.addEventListener('keyup',e=>{keys[e.key]=false;});
+
+function showMenu(){setScreen('menu-screen');cancelAnimationFrame(animFrame);}
+function setScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById('hud').classList.toggle('hidden',id!=='game-screen');
+}
+
+function startGame(){
+  cancelAnimationFrame(animFrame);
+  canvas=document.getElementById('game-canvas');
+  W=window.innerWidth; H=window.innerHeight-52;
+  canvas.width=W; canvas.height=H;
+  ctx=canvas.getContext('2d');
+  GROUND_Y_VAL=H*0.72;
+  player={x:W/2,y:GROUND_Y_VAL,vy:0,lane:1,targetLane:1,w:36,h:50,onGround:true,isLeft:false,isRight:false};
+  speed=3; distance=0; obstacles=[]; particles=[]; spawnTimer=0; gameActive=true;
+  setScreen('game-screen');
+  loop();
+}
+let GROUND_Y_VAL=400;
+
+function loop(){
+  if(!gameActive){return;}
+  update();draw();
+  animFrame=requestAnimationFrame(loop);
+}
+
+let prevLeft=false,prevRight=false,prevUp=false;
+function update(){
+  // Lane change
+  if((keys['ArrowLeft']||keys['a']||keys['q'])&&!prevLeft){
+    player.lane=Math.max(0,player.lane-1);prevLeft=true;
+  } else if(!(keys['ArrowLeft']||keys['a']||keys['q'])){prevLeft=false;}
+  if((keys['ArrowRight']||keys['d'])&&!prevRight){
+    player.lane=Math.min(2,player.lane+1);prevRight=true;
+  } else if(!(keys['ArrowRight']||keys['d'])){prevRight=false;}
+  // Jump
+  if((keys['ArrowUp']||keys['w']||keys['z']||keys[' '])&&!prevUp&&player.onGround){
+    player.vy=-14;player.onGround=false;prevUp=true;
+  } else if(!(keys['ArrowUp']||keys['w']||keys['z']||keys[' '])){prevUp=false;}
+
+  // X target
+  const laneWidth=W/3;
+  const targetX=laneWidth*(player.lane+0.5);
+  player.x+=(targetX-player.x)*0.18;
+
+  // Gravity
+  player.vy+=0.6;
+  player.y+=player.vy;
+  if(player.y>=GROUND_Y_VAL){player.y=GROUND_Y_VAL;player.vy=0;player.onGround=true;}
+
+  // Obstacles
+  spawnTimer++;
+  const spawnRate=Math.max(40,90-distance/80);
+  if(spawnTimer>=spawnRate){
+    spawnTimer=0;
+    const type=OBSTACLE_TYPES[Math.floor(Math.random()*OBSTACLE_TYPES.length)];
+    const lane=Math.floor(Math.random()*3);
+    obstacles.push({...type,lane,x:W/3*(lane+0.5),y:-50,vy:0});
+  }
+
+  obstacles.forEach(o=>{
+    o.y+=speed;
+    o.x+=(W/3*(o.lane+0.5)-o.x)*0.1;
+    // Collision
+    const dx=Math.abs(o.x-player.x),dy=Math.abs(o.y-(player.y-player.h/2));
+    if(dx<(o.w/2+player.w/2-8)&&dy<(o.h/2+player.h/2-10)){
+      endGame(false);
+    }
+  });
+  obstacles=obstacles.filter(o=>o.y<H+100);
+
+  // Speed up
+  speed=Math.min(12,3+distance/500);
+  distance+=speed*0.1;
+  document.getElementById('dist-val').textContent=Math.floor(distance)+'m';
+  document.getElementById('speed-bar').style.width=((speed-3)/9*100)+'%';
+
+  // Win at 500m
+  if(distance>=500&&gameActive) endGame(true);
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // Ice rink
+  const rinkGrad=ctx.createLinearGradient(0,GROUND_Y_VAL-40,0,H);
+  rinkGrad.addColorStop(0,'rgba(168,216,240,0.2)');
+  rinkGrad.addColorStop(1,'rgba(168,216,240,0.5)');
+  ctx.fillStyle=rinkGrad;
+  ctx.fillRect(0,GROUND_Y_VAL-40,W,H-(GROUND_Y_VAL-40));
+
+  // Lane lines
+  for(let i=1;i<3;i++){
+    ctx.beginPath();
+    ctx.strokeStyle='rgba(255,255,255,0.15)';
+    ctx.lineWidth=2;
+    ctx.setLineDash([20,15]);
+    ctx.moveTo(W/3*i,GROUND_Y_VAL-40);
+    ctx.lineTo(W/3*i,H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Ice trail under player
+  for(let i=0;i<5;i++){
+    ctx.beginPath();
+    ctx.strokeStyle=`rgba(0,229,255,${0.15-i*0.02})`;
+    ctx.lineWidth=8-i;
+    ctx.moveTo(player.x-15,player.y+5+i*3);
+    ctx.lineTo(player.x+15,player.y+5+i*3);
+    ctx.stroke();
+  }
+
+  // Obstacles
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  obstacles.forEach(o=>{
+    ctx.font=`${o.h}px serif`;
+    ctx.shadowColor='rgba(168,216,240,0.5)'; ctx.shadowBlur=10;
+    ctx.fillText(o.emoji,o.x,o.y);
+    ctx.shadowBlur=0;
+  });
+
+  // Player
+  ctx.font=`${player.h}px serif`;
+  ctx.shadowColor='rgba(0,229,255,0.8)'; ctx.shadowBlur=15;
+  ctx.save();
+  if(Math.abs(player.x - W/3*(player.lane+0.5))>5) ctx.scale(player.x>W/3*(player.lane+0.5)?1:-1,1);
+  ctx.fillText('🦅',player.x,player.y-player.h/3);
+  ctx.restore();
+  ctx.shadowBlur=0;
+
+  // Progress bar
+  const prog=Math.min(1,distance/500);
+  ctx.fillStyle='rgba(255,255,255,0.1)';
+  ctx.fillRect(20,GROUND_Y_VAL-20,W-40,6);
+  ctx.fillStyle=`rgba(0,229,255,${0.7+prog*0.3})`;
+  ctx.fillRect(20,GROUND_Y_VAL-20,(W-40)*prog,6);
+  ctx.font='11px Exo 2';ctx.fillStyle='rgba(255,255,255,0.5)';
+  ctx.fillText('🏁 500m',W-30,GROUND_Y_VAL-14);
+
+  // Speed lines
+  if(speed>6){
+    for(let i=0;i<5;i++){
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(0,229,255,${(speed-6)/6*0.3})`;
+      ctx.lineWidth=1;
+      const lx=Math.random()*W;
+      ctx.moveTo(lx,0);ctx.lineTo(lx,GROUND_Y_VAL-40);
+      ctx.stroke();
+    }
+  }
+}
+
+function endGame(won){
+  gameActive=false;cancelAnimationFrame(animFrame);
+  setScreen('result-screen');
+  const t=document.getElementById('result-title'),m=document.getElementById('result-msg');
+  if(won){
+    t.textContent='⛸️ CHAMPION !';t.className='win-title';
+    m.textContent=`${Math.floor(distance)}m parcourus ! Tu es le roi / la reine de la patinoire FBI 🦅❄️`;
+  } else {
+    t.textContent='💥 CRASH !';t.className='lose-title';
+    m.textContent=`Tu as tenu ${Math.floor(distance)}m avant de tomber... Relève-toi et réessaie ! ⛸️`;
+  }
+}
+
+showMenu();
+</script>
+</body>
+</html>

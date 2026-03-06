@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FBI Sorbonne — Monde 5 : Saint-Valentin 💘</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--pink:#e91e8c;--rose:#ff6b9d;--red:#e74c3c;--gold:#f1c40f;--dark:#1a0515;--lavender:#c39bd3;--cream:#fff0f5;}
+body{background:var(--dark);font-family:'Nunito',sans-serif;overflow:hidden;height:100vh;width:100vw;user-select:none;}
+
+/* BG */
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#3d0a2a 0%,#1a0515 70%);overflow:hidden;}
+.heart-bg{position:absolute;pointer-events:none;animation:heart-rise linear infinite;opacity:0;}
+@keyframes heart-rise{0%{transform:translateY(0) scale(0.5) rotate(0deg);opacity:0.6;}100%{transform:translateY(-110vh) scale(1.2) rotate(20deg);opacity:0;}}
+
+/* SCREENS */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.screen.hidden{display:none;}
+
+/* MENU */
+#menu-screen h1{font-family:'Pacifico',cursive;font-size:clamp(32px,7vw,66px);color:var(--rose);text-shadow:3px 3px 0 var(--pink),0 0 30px rgba(233,30,140,0.5);text-align:center;line-height:1.2;animation:heartbeat 1.5s ease-in-out infinite;}
+@keyframes heartbeat{0%,100%{transform:scale(1);}14%{transform:scale(1.07);}28%{transform:scale(1);}42%{transform:scale(1.04);}70%{transform:scale(1);}}
+.cupid-anim{font-size:80px;animation:float 2s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px rgba(233,30,140,0.6));}
+@keyframes float{from{transform:translateY(0);}to{transform:translateY(-10px);}}
+.subtitle{color:rgba(255,182,193,0.8);font-size:clamp(12px,2.5vw,16px);margin:10px 0 20px;font-weight:700;text-align:center;max-width:360px;line-height:1.6;}
+.btn{background:linear-gradient(135deg,var(--pink),#c2185b);color:white;border:none;padding:14px 40px;font-family:'Pacifico',cursive;font-size:22px;border-radius:50px;cursor:pointer;box-shadow:0 6px 0 #880e4f,0 0 25px rgba(233,30,140,0.4);transition:all 0.1s;margin:8px;}
+.btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 #880e4f,0 0 40px rgba(233,30,140,0.6);}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #880e4f;}
+.btn.gold{background:linear-gradient(135deg,#e67e22,var(--gold));box-shadow:0 6px 0 #a04000;color:#000;}
+.btn.gold:hover{box-shadow:0 9px 0 #a04000,0 0 30px rgba(241,196,15,0.5);}
+
+/* HUD */
+#hud{position:absolute;top:0;left:0;right:0;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:100;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);border-bottom:1px solid rgba(233,30,140,0.2);}
+.hud-box{font-family:'Pacifico',cursive;font-size:18px;color:var(--rose);}
+.hud-label{color:rgba(255,255,255,0.4);font-size:10px;text-transform:uppercase;font-family:'Nunito',sans-serif;font-weight:700;}
+#arrow-display{display:flex;gap:4px;}
+
+/* GAME */
+#game-screen{justify-content:flex-start;}
+#canvas-wrap{position:relative;margin-top:52px;width:100vw;height:calc(100vh - 52px);}
+#game-canvas{display:block;}
+
+/* POWER INDICATOR */
+#power-indicator{position:absolute;left:20px;bottom:80px;width:14px;height:120px;background:rgba(255,255,255,0.1);border-radius:7px;overflow:hidden;border:2px solid rgba(233,30,140,0.4);}
+#power-fill{position:absolute;bottom:0;width:100%;background:linear-gradient(0deg,var(--pink),var(--gold));border-radius:7px;transition:height 0.05s;}
+#power-label{color:rgba(255,255,255,0.5);font-size:10px;font-weight:700;position:absolute;left:20px;bottom:205px;text-transform:uppercase;letter-spacing:1px;}
+
+/* ANGLE INDICATOR */
+#angle-display{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.4);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+
+/* RESULT */
+#result-screen{text-align:center;}
+#result-screen h2{font-family:'Pacifico',cursive;font-size:clamp(32px,7vw,64px);animation:bounce-in 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes bounce-in{from{transform:scale(0.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+.win-title{color:var(--rose);}
+.lose-title{color:var(--lavender);}
+#result-msg{color:rgba(255,255,255,0.75);font-size:14px;max-width:320px;text-align:center;margin:10px auto 20px;line-height:1.6;}
+#couples-score{font-family:'Pacifico',cursive;font-size:22px;color:var(--gold);margin:8px 0;}
+
+/* MOBILE SHOOT BTN */
+#shoot-btn{position:absolute;bottom:15px;right:20px;width:80px;height:80px;background:radial-gradient(var(--pink),#c2185b);border-radius:50%;color:white;font-size:36px;border:3px solid rgba(255,255,255,0.3);cursor:pointer;box-shadow:0 0 20px rgba(233,30,140,0.5);-webkit-tap-highlight-color:transparent;}
+#shoot-btn:active{transform:scale(0.92);}
+#aim-hint{position:absolute;bottom:20px;left:20px;color:rgba(255,255,255,0.4);font-size:11px;font-weight:700;max-width:160px;line-height:1.5;text-transform:uppercase;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<!-- MENU -->
+<div id="menu-screen" class="screen">
+  <div class="cupid-anim">💘</div>
+  <h1>Cupidon FBI<br>💕</h1>
+  <p class="subtitle">Tu joues Cupidon ! Vise les cœurs et fais matcher les couples avec tes flèches d'amour 💘🦅</p>
+  <button class="btn" onclick="startGame()">Tirer ! 💘</button>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-box">
+    <div class="hud-label">Score</div>
+    <div id="score-val">0</div>
+  </div>
+  <div class="hud-box" style="text-align:center;font-size:14px;color:var(--rose)">💘 CUPIDON FBI</div>
+  <div class="hud-box" style="text-align:right">
+    <div class="hud-label">Flèches</div>
+    <div id="arrow-display"></div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen hidden">
+  <div id="canvas-wrap">
+    <canvas id="game-canvas"></canvas>
+    <div id="power-label">FORCE</div>
+    <div id="power-indicator"><div id="power-fill" style="height:0%"></div></div>
+    <div id="angle-display">Maintiens + glisse pour viser • Relâche pour tirer</div>
+    <div id="aim-hint">Touche & glisse pour viser 🏹</div>
+    <button id="shoot-btn" onpointerdown="startCharge()" onpointerup="releaseArrow()">🏹</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen hidden">
+  <div class="cupid-anim">🦅</div>
+  <h2 id="result-title"></h2>
+  <div id="couples-score"></div>
+  <p id="result-msg"></p>
+  <button class="btn" onclick="startGame()">Rejouer 💕</button>
+  <button class="btn gold" onclick="showMenu()">Menu</button>
+</div>
+
+<script>
+// BG Hearts
+const bg=document.getElementById('bg');
+for(let i=0;i<20;i++){
+  const h=document.createElement('div');h.className='heart-bg';
+  h.textContent=['💗','💖','💕','❤️','💝'][Math.floor(Math.random()*5)];
+  h.style.cssText=`left:${Math.random()*100}%;bottom:-30px;font-size:${10+Math.random()*20}px;animation-duration:${5+Math.random()*8}s;animation-delay:${-Math.random()*8}s;`;
+  bg.appendChild(h);
+}
+
+let canvas,ctx,W,H,gameActive=false,animFrame;
+let arrows=[],targets=[],particles=[];
+let arrowsLeft=10,score=0,couplesMatched=0;
+let charging=false,chargeStart=0,chargeTime=0,chargeInterval=null;
+let aimAngle=-Math.PI/3,mouseX=0,mouseY=0;
+const CUPID={x:0,y:0,size:50};
+const TARGET_EMOJIS=['💗','💖','💛','💙','💚','💜'];
+const MATCH_MSGS=["C'est l'amour ! 💕","Match parfait ! 💘","Coup de foudre ! ⚡💕","Ils sont faits l'un pour l'autre ! 🥰"];
+
+function showMenu(){setScreen('menu-screen');cancelAnimationFrame(animFrame);clearInterval(chargeInterval);}
+function setScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById('hud').classList.toggle('hidden',id!=='game-screen');
+}
+
+function startGame(){
+  cancelAnimationFrame(animFrame);clearInterval(chargeInterval);
+  canvas=document.getElementById('game-canvas');
+  W=window.innerWidth; H=window.innerHeight-52;
+  canvas.width=W; canvas.height=H;
+  ctx=canvas.getContext('2d');
+  CUPID.x=60; CUPID.y=H/2;
+  arrows=[]; targets=[]; particles=[];
+  arrowsLeft=10; score=0; couplesMatched=0;
+  chargeTime=0; charging=false;
+  gameActive=true;
+  spawnTargets();
+  buildArrowHUD();
+  setScreen('game-screen');
+  loop();
+}
+
+function spawnTargets(){
+  targets=[];
+  const count=6;
+  for(let i=0;i<count;i++){
+    const color=TARGET_EMOJIS[i%TARGET_EMOJIS.length];
+    targets.push({
+      x:W*0.35+Math.random()*(W*0.55),
+      y:60+Math.random()*(H-120),
+      emoji:color,r:22,
+      vx:(Math.random()-0.5)*1.2,
+      vy:(Math.random()-0.5)*1.2,
+      hit:false,matched:false,
+      paired:null,
+      matchTimer:0,
+      pairColor:null,
+      id:i
+    });
+  }
+  // Pair them up
+  for(let i=0;i<count;i+=2){
+    targets[i].pairId=i+1; targets[i+1].pairId=i;
+  }
+}
+
+function buildArrowHUD(){
+  const d=document.getElementById('arrow-display');
+  d.innerHTML='';
+  for(let i=0;i<arrowsLeft;i++){const s=document.createElement('span');s.style.fontSize='14px';s.textContent='🏹';s.id=`arrow-${i}`;d.appendChild(s);}
+  document.getElementById('score-val').textContent=score;
+}
+
+// Aim with mouse
+canvas_target=()=>document.getElementById('game-canvas');
+document.addEventListener('mousemove',e=>{
+  if(!gameActive) return;
+  const r=canvas_target().getBoundingClientRect();
+  mouseX=e.clientX-r.left; mouseY=e.clientY-r.top;
+  aimAngle=Math.atan2(mouseY-CUPID.y,mouseX-CUPID.x);
+});
+document.addEventListener('touchmove',e=>{
+  if(!gameActive) return;
+  const r=canvas_target().getBoundingClientRect();
+  mouseX=e.touches[0].clientX-r.left; mouseY=e.touches[0].clientY-r.top;
+  aimAngle=Math.atan2(mouseY-CUPID.y,mouseX-CUPID.x);
+},{passive:true});
+document.addEventListener('click',e=>{if(gameActive&&e.target===canvas) fireArrow();});
+document.addEventListener('keydown',e=>{if(e.key===' '&&gameActive){fireArrow();e.preventDefault();}});
+
+function startCharge(){
+  if(!gameActive) return;
+  charging=true; chargeStart=Date.now();
+  chargeInterval=setInterval(()=>{
+    chargeTime=Math.min(1,(Date.now()-chargeStart)/1500);
+    document.getElementById('power-fill').style.height=(chargeTime*100)+'%';
+  },16);
+}
+function releaseArrow(){
+  if(!charging) return;
+  charging=false; clearInterval(chargeInterval);
+  const power=Math.max(0.3,chargeTime);
+  document.getElementById('power-fill').style.height='0%';
+  fireArrow(power);
+}
+function fireArrow(power=0.7){
+  if(!gameActive||arrowsLeft<=0) return;
+  arrowsLeft--;
+  const spd=8+power*10;
+  arrows.push({x:CUPID.x+30,y:CUPID.y,vx:Math.cos(aimAngle)*spd,vy:Math.sin(aimAngle)*spd,angle:aimAngle,life:200,trail:[]});
+  buildArrowHUD();
+  chargeTime=0;
+}
+
+function loop(){
+  if(!gameActive){return;}
+  update(); draw();
+  animFrame=requestAnimationFrame(loop);
+}
+
+function update(){
+  // Move targets
+  targets.forEach(t=>{
+    if(t.matched){
+      t.matchTimer++;
+      if(t.matchTimer>80){ t.hit=true; }
+      return;
+    }
+    t.x+=t.vx; t.y+=t.vy;
+    if(t.x<40||t.x>W-40) t.vx*=-1;
+    if(t.y<40||t.y>H-40) t.vy*=-1;
+    t.x=Math.max(40,Math.min(W-40,t.x));
+    t.y=Math.max(40,Math.min(H-40,t.y));
+  });
+
+  // Move arrows
+  arrows.forEach(a=>{
+    a.trail.push({x:a.x,y:a.y});
+    if(a.trail.length>8) a.trail.shift();
+    a.x+=a.vx; a.y+=a.vy;
+    a.vy+=0.12; // gravity
+    a.life--;
+    a.angle=Math.atan2(a.vy,a.vx);
+    // Check hit
+    targets.forEach(t=>{
+      if(t.hit||t.matched) return;
+      const dist=Math.hypot(a.x-t.x,a.y-t.y);
+      if(dist<t.r+8){
+        a.life=0; t.hit=true;
+        spawnParticles(t.x,t.y,'#ff6b9d');
+        // Check pair
+        const pair=targets.find(p=>p.id===t.pairId);
+        if(pair&&pair.hit&&!pair.matched&&!t.matched){
+          t.matched=true; pair.matched=true;
+          couplesMatched++;
+          score+=100;
+          showMatchMsg(t.x,t.y);
+          spawnHearts(t.x,t.y);
+        } else {
+          t.matched=false;
+        }
+        document.getElementById('score-val').textContent=score;
+      }
+    });
+  });
+  arrows=arrows.filter(a=>a.life>0&&a.x>-50&&a.x<W+50&&a.y>-50&&a.y<H+200);
+
+  // Particles
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.life--;p.size*=0.95;});
+  particles=particles.filter(p=>p.life>0);
+
+  // End condition
+  const activeTargets=targets.filter(t=>!t.hit&&!t.matched);
+  if(targets.filter(t=>t.matched).length>=6||activeTargets.length===0){
+    if(arrowsLeft>=0) endGame(true);
+  }
+  if(arrowsLeft<=0&&arrows.length===0&&targets.filter(t=>t.matched).length<6){
+    setTimeout(()=>endGame(couplesMatched>=2),500);
+  }
+}
+
+function showMatchMsg(x,y){
+  const m=document.createElement('div');
+  m.style.cssText=`position:absolute;left:${Math.max(10,Math.min(W-200,x-70))}px;top:${Math.max(10,y-40)}px;font-family:'Pacifico',cursive;font-size:14px;color:#ff6b9d;text-shadow:0 0 10px pink;pointer-events:none;animation:heart-rise 1.5s ease-out forwards;white-space:nowrap;z-index:50;`;
+  m.textContent=MATCH_MSGS[Math.floor(Math.random()*MATCH_MSGS.length)];
+  document.getElementById('canvas-wrap').appendChild(m);
+  setTimeout(()=>m.remove(),1500);
+}
+
+function spawnParticles(x,y,color){
+  for(let i=0;i<12;i++){
+    const a=Math.random()*Math.PI*2, s=2+Math.random()*4;
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,color,size:8,life:30});
+  }
+}
+
+function spawnHearts(x,y){
+  const hearts=['💗','💖','💕','❤️'];
+  for(let i=0;i<5;i++){
+    const h=document.createElement('div');
+    h.style.cssText=`position:absolute;left:${x}px;top:${y}px;font-size:${16+Math.random()*12}px;pointer-events:none;animation:heart-rise ${1+Math.random()*0.5}s ease-out forwards;z-index:50;animation-delay:${i*0.1}s;`;
+    h.textContent=hearts[Math.floor(Math.random()*hearts.length)];
+    document.getElementById('canvas-wrap').appendChild(h);
+    setTimeout(()=>h.remove(),2000);
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  // Background gradient
+  const grad=ctx.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H));
+  grad.addColorStop(0,'rgba(61,10,42,0.8)');
+  grad.addColorStop(1,'rgba(26,5,21,0.9)');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,W,H);
+
+  // Particles
+  particles.forEach(p=>{
+    ctx.fillStyle=p.color;
+    ctx.globalAlpha=p.life/30;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+
+  // Targets
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  targets.forEach(t=>{
+    if(t.hit&&!t.matched) return;
+    const alpha=t.matched?(1-t.matchTimer/80):1;
+    if(alpha<=0) return;
+    ctx.globalAlpha=alpha;
+    ctx.shadowColor='rgba(255,105,180,0.6)'; ctx.shadowBlur=t.matched?20:10;
+    // Bounce animation
+    const bounce=t.matched?Math.sin(t.matchTimer*0.3)*5:0;
+    ctx.font=`${t.r*2}px serif`;
+    ctx.fillText(t.emoji,t.x,t.y+bounce);
+    // Glow ring if not yet paired
+    if(!t.matched&&!t.hit){
+      const pair=targets.find(p=>p.id===t.pairId);
+      if(pair&&pair.hit&&!pair.matched){
+        ctx.strokeStyle='rgba(255,215,0,0.8)';
+        ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(t.x,t.y,t.r+8,0,Math.PI*2);ctx.stroke();
+      }
+    }
+    ctx.shadowBlur=0; ctx.globalAlpha=1;
+  });
+
+  // Arrow trails
+  arrows.forEach(a=>{
+    for(let i=0;i<a.trail.length-1;i++){
+      ctx.strokeStyle=`rgba(255,107,157,${i/a.trail.length*0.5})`;
+      ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(a.trail[i].x,a.trail[i].y);ctx.lineTo(a.trail[i+1].x,a.trail[i+1].y);ctx.stroke();
+    }
+    ctx.save();
+    ctx.translate(a.x,a.y);ctx.rotate(a.angle);
+    ctx.font='20px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('🏹',0,0);
+    ctx.restore();
+  });
+
+  // Cupid + aim line
+  ctx.save();
+  ctx.font='44px serif'; ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor='rgba(233,30,140,0.7)';ctx.shadowBlur=15;
+  ctx.fillText('💘',CUPID.x,CUPID.y);
+  ctx.shadowBlur=0;
+  // Aim line
+  if(!charging){
+    ctx.strokeStyle='rgba(255,107,157,0.3)';
+    ctx.lineWidth=1; ctx.setLineDash([5,8]);
+    ctx.beginPath();ctx.moveTo(CUPID.x+25,CUPID.y);
+    ctx.lineTo(CUPID.x+Math.cos(aimAngle)*150,CUPID.y+Math.sin(aimAngle)*150);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+
+  // Score
+  ctx.fillStyle='rgba(255,182,193,0.8)';
+  ctx.font='bold 14px Nunito';ctx.textAlign='left';
+  ctx.fillText(`💕 Couples : ${couplesMatched}/3`,W-160,H-15);
+}
+
+function endGame(won){
+  gameActive=false;cancelAnimationFrame(animFrame);clearInterval(chargeInterval);
+  setScreen('result-screen');
+  const t=document.getElementById('result-title'),m=document.getElementById('result-msg');
+  document.getElementById('couples-score').textContent=`💕 ${couplesMatched} couple${couplesMatched>1?'s':''} formé${couplesMatched>1?'s':''}`;
+  if(won){
+    t.textContent='💘 Cupidon FBI !';t.className='win-title';
+    m.textContent=`Bravo ! Tu as fait naître l'amour lors de la soirée Saint-Valentin du FBI Sorbonne 🦅💕 Score : ${score} pts`;
+    spawnFinalHearts();
+  } else {
+    t.textContent='💔 Raté...';t.className='lose-title';
+    m.textContent=`${couplesMatched} couple${couplesMatched>1?'s':''} formé${couplesMatched>1?'s':''} sur 3... L'amour, ça s'apprend ! Réessaie 💘`;
+  }
+}
+
+function spawnFinalHearts(){
+  const hearts=['💗','💖','💕','❤️','💝','💘'];
+  for(let i=0;i<30;i++){
+    const h=document.createElement('div');
+    h.style.cssText=`position:fixed;left:${Math.random()*100}%;bottom:-30px;font-size:${14+Math.random()*16}px;pointer-events:none;animation:heart-rise ${3+Math.random()*3}s ease-out ${Math.random()*2}s forwards;z-index:300;`;
+    h.textContent=hearts[Math.floor(Math.random()*hearts.length)];
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),7000);
+  }
+}
+
+showMenu();
+</script>
+</body>
+</html>

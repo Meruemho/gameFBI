@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FBI Sorbonne — Le Jeu Vidéo 🦅</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#f1c40f;--orange:#e67e22;--dark:#060d1a;
+  --teal:#1abc9c;--pink:#e91e8c;--blue:#3498db;
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--dark);font-family:'Nunito',sans-serif;color:white;}
+
+/* BG */
+#bg{position:fixed;inset:0;overflow:hidden;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.25;animation:orb-drift 8s ease-in-out infinite alternate;}
+@keyframes orb-drift{from{transform:translate(0,0);}to{transform:translate(30px,20px);}}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle 2s infinite alternate;}
+@keyframes twinkle{from{opacity:0.1;}to{opacity:0.8;}}
+
+/* WRAPPER */
+#wrapper{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 20px 50px;}
+
+/* HEADER */
+header{text-align:center;margin-bottom:40px;}
+.eagle-icon{font-size:80px;animation:float 2.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 25px rgba(241,196,15,0.6));}
+@keyframes float{from{transform:translateY(0);}to{transform:translateY(-12px);}}
+header h1{font-family:'Bangers',cursive;font-size:clamp(40px,10vw,90px);color:var(--gold);letter-spacing:5px;text-shadow:4px 4px 0 var(--orange),0 0 40px rgba(241,196,15,0.4);line-height:1;margin:10px 0;}
+header p{color:rgba(255,255,255,0.6);font-size:clamp(13px,2.5vw,18px);font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.scarf{display:inline-block;background:linear-gradient(135deg,#c0392b,#e74c3c);color:white;padding:4px 16px;border-radius:20px;font-size:13px;font-weight:900;letter-spacing:2px;margin-top:8px;text-transform:uppercase;}
+
+/* WORLDS GRID */
+#worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,90vw),1fr));gap:20px;width:100%;max-width:1000px;}
+
+/* WORLD CARD */
+.world-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:20px;
+  padding:24px 22px;
+  cursor:pointer;
+  transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative;
+  overflow:hidden;
+  text-decoration:none;
+  display:block;
+}
+.world-card::before{
+  content:'';position:absolute;inset:0;
+  background:var(--card-color);
+  opacity:0;
+  transition:opacity 0.3s;
+  border-radius:20px;
+}
+.world-card:hover{
+  transform:translateY(-6px) scale(1.02);
+  border-color:var(--card-color);
+  box-shadow:0 12px 40px rgba(0,0,0,0.4),0 0 30px var(--card-glow);
+}
+.world-card:hover::before{opacity:0.08;}
+.world-card:active{transform:translateY(0) scale(0.98);}
+
+.world-num{font-family:'Bangers',cursive;font-size:13px;letter-spacing:3px;color:var(--card-color);text-transform:uppercase;margin-bottom:6px;opacity:0.9;}
+.world-icon{font-size:50px;margin:8px 0;filter:drop-shadow(0 0 12px var(--card-glow));transition:transform 0.3s;}
+.world-card:hover .world-icon{transform:scale(1.15) rotate(-5deg);}
+.world-title{font-family:'Bangers',cursive;font-size:clamp(22px,4vw,30px);letter-spacing:2px;color:white;line-height:1.1;margin:6px 0;}
+.world-subtitle{color:rgba(255,255,255,0.5);font-size:13px;font-weight:700;line-height:1.5;margin:6px 0 12px;}
+.world-tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;background:var(--card-color);color:black;opacity:0.85;}
+
+.play-btn{
+  margin-top:14px;width:100%;padding:11px;
+  background:var(--card-color);color:#000;
+  border:none;border-radius:12px;font-family:'Bangers',cursive;
+  font-size:18px;letter-spacing:3px;cursor:pointer;
+  transition:all 0.15s;box-shadow:0 4px 0 rgba(0,0,0,0.3);
+  position:relative;z-index:1;
+}
+.play-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,0.3);}
+.play-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,0.3);}
+
+/* FOOTER */
+footer{margin-top:40px;text-align:center;color:rgba(255,255,255,0.25);font-size:12px;font-weight:700;letter-spacing:2px;}
+footer span{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<div id="bg">
+  <div class="orb" style="width:500px;height:500px;background:rgba(241,196,15,0.3);top:-100px;left:-100px;animation-delay:0s;"></div>
+  <div class="orb" style="width:400px;height:400px;background:rgba(52,152,219,0.3);bottom:-80px;right:-80px;animation-delay:2s;"></div>
+  <div class="orb" style="width:300px;height:300px;background:rgba(233,30,140,0.2);top:40%;left:40%;animation-delay:4s;"></div>
+</div>
+
+<div id="wrapper">
+  <header>
+    <div class="eagle-icon">🦅</div>
+    <h1>FBI SORBONNE</h1>
+    <p>Le Jeu Vidéo • Année 2024–2025</p>
+    <div class="scarf">🧣 L'écharpe rouge est de retour</div>
+  </header>
+
+  <div id="worlds">
+
+    <!-- MONDE 1 -->
+    <a class="world-card" href="FBI_monde1_beerpong.html" style="--card-color:#f1c40f;--card-glow:rgba(241,196,15,0.4);">
+      <div class="world-num">Monde 1</div>
+      <div class="world-icon">🌴</div>
+      <div class="world-title">FBINTé Tropical</div>
+      <div class="world-subtitle">Bar d'intégration ambiance tropicale — Beer Pong en mode été 🍺</div>
+      <div class="world-tag">BEER PONG</div>
+      <button class="play-btn" onclick="event.preventDefault();location.href='FBI_monde1_beerpong.html'">JOUER 🌴</button>
+    </a>
+
+    <!-- MONDE 2 -->
+    <a class="world-card" href="FBI_monde2_mental.html" style="--card-color:#c39bd3;--card-glow:rgba(195,155,211,0.4);">
+      <div class="world-num">Monde 2</div>
+      <div class="world-icon">🧠</div>
+      <div class="world-title">La Tête à l'Endroit</div>
+      <div class="world-subtitle">Amphi prévention santé mentale — Labyrinthe des pensées 💜</div>
+      <div class="world-tag">AVENTURE</div>
+      <button class="play-btn" onclick="event.preventDefault();location.href='FBI_monde2_mental.html'">JOUER 🧠</button>
+    </a>
+
+    <!-- MONDE 3 -->
+    <a class="world-card" href="FBI_monde3_noel.html" style="--card-color:#2ecc71;--card-glow:rgba(46,204,113,0.4);">
+      <div class="world-num">Monde 3</div>
+      <div class="world-icon">🎄</div>
+      <div class="world-title">Bar de Noël FBI</div>
+      <div class="world-subtitle">Attrape les cadeaux qui tombent, évite les boules cassées 🎅</div>
+      <div class="world-tag">ATTRAPE-TOUT</div>
+      <button class="play-btn" onclick="event.preventDefault();location.href='FBI_monde3_noel.html'">JOUER 🎄</button>
+    </a>
+
+    <!-- MONDE 4 -->
+    <a class="world-card" href="FBI_monde4_patinoire.html" style="--card-color:#00e5ff;--card-glow:rgba(0,229,255,0.4);">
+      <div class="world-num">Monde 4</div>
+      <div class="world-icon">⛸️</div>
+      <div class="world-title">Patinoire FBI</div>
+      <div class="world-subtitle">Course d'obstacles sur la glace — slalome et saute ! ❄️</div>
+      <div class="world-tag">COURSE</div>
+      <button class="play-btn" onclick="event.preventDefault();location.href='FBI_monde4_patinoire.html'">JOUER ⛸️</button>
+    </a>
+
+    <!-- MONDE 5 -->
+    <a class="world-card" href="FBI_monde5_valentin.html" style="--card-color:#ff6b9d;--card-glow:rgba(255,107,157,0.4);">
+      <div class="world-num">Monde 5</div>
+      <div class="world-icon">💘</div>
+      <div class="world-title">Cupidon FBI</div>
+      <div class="world-subtitle">Soirée Saint-Valentin — tire tes flèches d'amour et fais matcher les couples 💕</div>
+      <div class="world-tag">ARCHER</div>
+      <button class="play-btn" onclick="event.preventDefault();location.href='FBI_monde5_valentin.html'">JOUER 💘</button>
+    </a>
+
+  </div>
+
+  <footer>Made with 💛 by <span>FBI Sorbonne</span> · 2025</footer>
+</div>
+
+<script>
+// STARS
+const bg=document.getElementById('bg');
+for(let i=0;i<60;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=Math.random()*2+0.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*2}s;animation-duration:${1+Math.random()*3}s;`;
+  bg.appendChild(s);
+}
+</script>
+</body>
+</html>
